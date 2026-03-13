@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Admin Overview{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Admin Overview</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3 shadow-sm">
+      <h6>Total Revenue</h6>
+      <h3 id="revenue">Loading...</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 shadow-sm">
+      <h6>Vehicles Inside</h6>
+      <h3 id="inside">Loading...</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 shadow-sm">
+      <h6>Available Slots</h6>
+      <h3 id="slots">Loading...</h3>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card p-2 shadow-sm">
+      <h6 class="text-center">Entry Camera</h6>
+      <img src="http://192.168.1.101/stream" class="img-fluid rounded">
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-2 shadow-sm">
+      <h6 class="text-center">Exit Camera</h6>
+      <img src="http://192.168.1.102/stream" class="img-fluid rounded">
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-2 shadow-sm">
+      <h6 class="text-center">Slot Camera (Pi)</h6>
+      <img src="/stream/slot" class="img-fluid rounded">
+    </div>
+  </div>
+</div>
+
+<div class="mt-4">
+  <button onclick="openEntryGate()" class="btn btn-primary me-2">Open Entry Gate</button>
+  <button onclick="openExitGate()" class="btn btn-primary">Open Exit Gate</button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function refreshStats() {
+  fetch("/admin/api/stats")
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("revenue").innerText = "₹" + data.revenue;
+      document.getElementById("inside").innerText = data.inside;
+      document.getElementById("slots").innerText = data.slots;
+    });
+}
+
+function openEntryGate() {
+  fetch("/admin/gate/entry/open").then(r => r.text()).then(alert);
+}
+
+function openExitGate() {
+  fetch("/admin/gate/exit/open").then(r => r.text()).then(alert);
+}
+
+setInterval(refreshStats, 3000);
+refreshStats();
+</script>
+{% endblock %}

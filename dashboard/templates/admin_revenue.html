@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Revenue{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Revenue Analytics</h2>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card p-3 shadow-sm">
+      <h6>Revenue Over Time</h6>
+      <canvas id="revenueChart"></canvas>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-3 shadow-sm">
+      <h6>Peak Hours</h6>
+      <canvas id="peakChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+fetch("/admin/api/charts")
+.then(res => res.json())
+.then(data => {
+  new Chart(document.getElementById("revenueChart"), {
+    type: 'line',
+    data: {
+      labels: data.dates,
+      datasets: [{
+        label: "Revenue (₹)",
+        data: data.revenue,
+        borderColor: "#0d6efd",
+        fill: false
+      }]
+    }
+  });
+
+  new Chart(document.getElementById("peakChart"), {
+    type: 'bar',
+    data: {
+      labels: data.hours,
+      datasets: [{
+        label: "Vehicles per Hour",
+        data: data.peak,
+        backgroundColor: "#198754"
+      }]
+    }
+  });
+});
+</script>
+{% endblock %}
